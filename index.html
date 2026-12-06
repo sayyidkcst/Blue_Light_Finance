@@ -5153,7 +5153,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Turns the ledger dropdowns into a grid of tiles. The original <select> stays in the page
     // (hidden), so all existing code that reads/sets its value keeps working.
     (function () {
-        const ids = ['bankExpenseLedger', 'incomeLedger', 'bankExpenseDepositLedger',
+        const ids = ['incomeLedger',
                      'transferFromLedger', 'transferToLedger', 'txnLedger', 'editHistoryLedger', 'loanLedgerSelect'];
         const valDesc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
         ids.forEach(id => {
