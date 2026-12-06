@@ -1034,6 +1034,13 @@
         .loan-input select { padding: 11px 34px 11px 0 !important; background-color: transparent !important; background-position: right 0 center !important; }
         /* New Ledger Transaction: plain native combo box for Ledger */
         #txnLedger { -webkit-appearance: menulist !important; -moz-appearance: menulist !important; appearance: auto !important; background-image: none !important; border: 1px solid #cbd5e1 !important; border-radius: 4px !important; padding: 8px 10px !important; font-weight: 400; box-shadow: none; }
+
+        /* ===== Clear (x) button inside search boxes ===== */
+        .clr-wrap { position: relative; display: flex; min-width: 0; }
+        .clr-wrap > input { width: 100%; min-width: 0; }
+        .clr-btn { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; border: none; border-radius: 50%; background: #cbd5e1; color: #fff; font-size: 14px; line-height: 20px; padding: 0; cursor: pointer; display: none; align-items: center; justify-content: center; }
+        .clr-btn:hover { background: #94a3b8; }
+        .clr-wrap.has-text .clr-btn { display: flex; }
 </style>
 </head>
 <body>
@@ -5142,6 +5149,44 @@ document.addEventListener('DOMContentLoaded', function() {
         renderLoan();
         showToast('Loan saved', 'success');
     });
+
+    /* ============ CLEAR BUTTON FOR SEARCH BOXES ============ */
+    (function () {
+        const valDesc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+        ['searchInput', 'ledgerSearch', 'historySearch', 'monthlyExpenceSearch', 'notepadSearch'].forEach(id => {
+            const input = document.getElementById(id);
+            if (!input) return;
+            const wrap = document.createElement('div');
+            wrap.className = 'clr-wrap';
+            if (input.style.flex) wrap.style.flex = input.style.flex;
+            if (input.style.width) wrap.style.width = input.style.width;
+            input.parentNode.insertBefore(wrap, input);
+            wrap.appendChild(input);
+            input.style.paddingRight = '32px';
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'clr-btn';
+            btn.setAttribute('aria-label', 'Clear search');
+            btn.title = 'Clear';
+            btn.innerHTML = '&times;';
+            wrap.appendChild(btn);
+            const sync = () => wrap.classList.toggle('has-text', valDesc.get.call(input).length > 0);
+            input.addEventListener('input', sync);
+            // also update when other code sets .value (e.g. a popup resets its search)
+            Object.defineProperty(input, 'value', {
+                configurable: true,
+                get() { return valDesc.get.call(input); },
+                set(v) { valDesc.set.call(input, v); sync(); }
+            });
+            btn.addEventListener('click', () => {
+                valDesc.set.call(input, '');
+                sync();
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+                input.focus();
+            });
+            sync();
+        });
+    })();
 
     /* ============ DELETE HANDLERS ============ */
     // If the deleted expense also deposited into another ledger, take that amount back out.
