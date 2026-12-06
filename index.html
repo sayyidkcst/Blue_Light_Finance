@@ -312,6 +312,16 @@
         }
         .conn-status.online { color: var(--accent-green); }
         .conn-status.offline { color: var(--accent-red); }
+        .conn-status.loan-ok { color: var(--accent-green); }
+        .conn-status.loan-soon { color: var(--accent-yellow); }
+        .conn-status.loan-over { color: var(--accent-red); }
+        .conn-status { white-space: nowrap; }
+        .conn-status.loan-ok, .conn-status.loan-soon, .conn-status.loan-over {
+            font-size: 16px; font-weight: 800; letter-spacing: .2px; margin-top: 4px;
+        }
+        @media (max-width: 600px) {
+            .conn-status.loan-ok, .conn-status.loan-soon, .conn-status.loan-over { font-size: 13px; white-space: normal; text-align: right; }
+        }
 
         .main-content {
             display: grid; grid-template-columns: 1fr 1.3fr 1fr;
@@ -918,7 +928,76 @@
         }
         .toast.success { background-color: var(--accent-green); }
         .toast.error { background-color: var(--accent-red); }
-    </style>
+    
+        /* ===== Loan Payment ===== */
+        #loanModal .modal-content { max-width: 680px; width: 96%; max-height: 92vh; overflow-y: auto; }
+        .loan-gear { background: none; border: none; color: #fff; cursor: pointer; padding: 4px; display: flex; opacity: .9; }
+        .loan-gear:hover { opacity: 1; }
+        .loan-hero { display: flex; align-items: center; justify-content: center; gap: 24px; flex-wrap: wrap; margin-bottom: 14px; }
+        .loan-ring { position: relative; width: 150px; height: 150px; }
+        .loan-ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+        .loan-ring-center strong { font-size: 34px; line-height: 1; color: var(--primary-dark); }
+        .loan-ring-center span { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+        .loan-pending span { font-size: 13px; color: var(--text-muted); }
+        .loan-pending strong { display: block; font-size: 28px; color: #dc2626; margin: 2px 0 6px; }
+        .loan-pending-sub { font-size: 13px; color: var(--text-muted); }
+        .loan-pending-sub b { color: #16a34a; }
+        .loan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+        .loan-card { background: #f1f5f9; border-radius: 10px; padding: 10px 12px; }
+        .loan-card span { display: block; font-size: 12px; color: var(--text-muted); }
+        .loan-card strong { display: block; font-size: 17px; color: var(--primary-dark); margin-top: 2px; }
+        .loan-card.paid strong { color: #16a34a; }
+        .loan-card.due strong { color: #dc2626; }
+        .loan-progress { height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-top: 12px; }
+        .loan-progress > div { height: 100%; width: 0; background: #16a34a; transition: width .3s; }
+        .loan-progress-text { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+        .loan-section-title { font-weight: 700; font-size: 14px; margin: 16px 0 8px; color: var(--primary-dark); }
+        .loan-notice { padding: 12px 14px; background: #fef3c7; color: #92400e; border-radius: 8px; font-size: 13px; line-height: 1.5; }
+        .loan-table-wrap { overflow-x: auto; }
+        .loan-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .loan-table th, .loan-table td { padding: 8px 6px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+        .loan-table th.r, .loan-table td.r { text-align: right; }
+        .loan-del { background: none; border: none; color: #dc2626; cursor: pointer; font-size: 16px; }
+        .loan-edit-actions { display: flex; gap: 8px; margin-top: 4px; }
+
+        #loanSettingsModal .loan-set { max-width: 480px; width: 94%; max-height: 94vh; overflow: hidden; display: flex; flex-direction: column; border-radius: 18px; padding: 0; animation: loanPop .22s ease; }
+        @keyframes loanPop { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
+        .loan-set-head { display: flex; align-items: center; gap: 12px; padding: 18px 20px; color: #fff; background: linear-gradient(135deg, #0f766e 0%, #2563eb 100%); position: relative; }
+        .loan-set-icon { width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,.18); display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+        .loan-set-head h3 { margin: 0; font-size: 18px; font-weight: 700; }
+        .loan-set-head p { margin: 2px 0 0; font-size: 12px; opacity: .85; }
+        .loan-set-x { margin-left: auto; background: rgba(255,255,255,.18); border: none; color: #fff; width: 32px; height: 32px; border-radius: 50%; font-size: 20px; line-height: 1; cursor: pointer; }
+        .loan-set-x:hover { background: rgba(255,255,255,.32); }
+        .loan-set-body { padding: 18px 20px 6px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+        .loan-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .loan-field label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 5px; letter-spacing: .02em; }
+        .loan-field small { display: block; font-size: 11.5px; color: var(--text-muted); margin-top: 5px; line-height: 1.4; }
+        .loan-input { display: flex; align-items: center; gap: 6px; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 0 12px; background: #fff; transition: border-color .15s, box-shadow .15s; }
+        .loan-input:focus-within { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,.14); }
+        .loan-input input, .loan-input select { flex: 1; min-width: 0; border: none !important; outline: none; box-shadow: none !important; background: transparent; padding: 11px 0; font-size: 15px; width: 100%; }
+        .loan-input i { font-style: normal; color: var(--text-muted); font-size: 13px; white-space: nowrap; }
+        .loan-calc { background: linear-gradient(135deg, #ecfdf5, #eff6ff); border: 1px solid #d1fae5; border-radius: 14px; padding: 12px 14px; }
+        .loan-calc-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #0f766e; margin-bottom: 8px; }
+        .loan-calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .loan-calc-grid .wide { grid-column: 1 / -1; padding-top: 8px; border-top: 1px dashed #bbf7d0; }
+        .loan-calc-grid span { display: block; font-size: 12px; color: var(--text-muted); }
+        .loan-calc-grid strong { display: block; font-size: 17px; color: var(--primary-dark); margin-top: 1px; }
+        .loan-calc-grid .wide strong { font-size: 22px; color: #0f766e; }
+        .loan-set-foot { display: flex; gap: 10px; justify-content: flex-end; padding: 14px 20px 18px; }
+        .loan-btn { border: none; border-radius: 10px; padding: 11px 20px; font-size: 14px; font-weight: 600; cursor: pointer; }
+        .loan-btn.ghost { background: #f1f5f9; color: var(--primary-dark); }
+        .loan-btn.ghost:hover { background: #e2e8f0; }
+        .loan-btn.primary { background: linear-gradient(135deg, #0f766e, #2563eb); color: #fff; box-shadow: 0 4px 12px rgba(37,99,235,.28); }
+        .loan-btn.primary:hover { filter: brightness(1.07); }
+
+        .loan-next { margin-top: 12px; padding: 10px 14px; border-radius: 12px; background: linear-gradient(135deg, #eff6ff, #ecfdf5); border: 1px solid #bfdbfe; min-width: 200px; }
+        .loan-next span { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #2563eb; }
+        .loan-next strong { display: block; font-size: 19px; color: var(--primary-dark); margin-top: 2px; }
+        .loan-next em { display: block; font-style: normal; font-size: 16px; font-weight: 700; color: #0f766e; }
+        .loan-next small { display: block; font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+        .loan-next.overdue { background: #fef2f2; border-color: #fecaca; }
+        .loan-next.overdue span, .loan-next.overdue small { color: #dc2626; }
+</style>
 </head>
 <body>
 
@@ -1031,6 +1110,15 @@
                 <div class="sub-menu-item" id="openCashCountModal">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2.5"></circle><path d="M6 12h.01M18 12h.01"></path></svg>
                     Cash Counting
+                </div>
+            </div>
+        </div>
+        <div class="menu-item">
+            Loan
+            <div class="sub-menu">
+                <div class="sub-menu-item" id="openLoanModal">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
+                    Loan Payment
                 </div>
             </div>
         </div>
@@ -1330,6 +1418,135 @@
 </div>
 
 <!-- ============ LEDGER TRANSFER MODAL ============ -->
+<div class="modal-overlay" id="loanModal">
+    <div class="modal-content">
+        <div class="modal-header"><h3>Loan Payment</h3>
+            <div style="display:flex;align-items:center;gap:6px;">
+                <button type="button" class="loan-gear" id="toggleLoanEdit" title="Loan settings" style="display:none;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                </button>
+                <button class="modal-close" id="closeLoanModal">&times;</button>
+            </div></div>
+        <div class="modal-body">
+            <div class="loan-notice" id="loanNotice" style="display:none;"></div>
+
+            <div id="loanSummaryBox" style="display:none;">
+                <div class="loan-hero">
+                    <div class="loan-ring">
+                        <svg viewBox="0 0 120 120" width="150" height="150">
+                            <circle cx="60" cy="60" r="52" fill="none" stroke="#e2e8f0" stroke-width="10"></circle>
+                            <circle id="loanRingArc" cx="60" cy="60" r="52" fill="none" stroke="#16a34a" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="326.73" transform="rotate(-90 60 60)" style="transition: stroke-dashoffset .5s;"></circle>
+                        </svg>
+                        <div class="loan-ring-center"><strong id="loanRingMain">0</strong><span id="loanRingSub">months left</span></div>
+                    </div>
+                    <div class="loan-pending">
+                        <span>Pending Amount</span>
+                        <strong id="loanSumBalance">0.00</strong>
+                        <div class="loan-pending-sub">Paid: <b id="loanSumPaid">0.00</b></div>
+                        <div class="loan-pending-sub" id="loanProgressText"></div>
+                        <div class="loan-next" id="loanNextBox">
+                            <span>Next Payment</span>
+                            <strong id="loanNextDate">—</strong>
+                            <em id="loanNextAmt"></em>
+                            <small id="loanNextNote"></small>
+                        </div>
+                    </div>
+                </div>
+                <div class="loan-grid">
+                    <div class="loan-card"><span>Loan Amount</span><strong id="loanSumAmount">0.00</strong></div>
+                    <div class="loan-card"><span>Interest Rate</span><strong id="loanSumRate">0%</strong></div>
+                    <div class="loan-card"><span>Interest Payable</span><strong id="loanSumInterest">0.00</strong></div>
+                    <div class="loan-card"><span>Total Payment</span><strong id="loanSumTotal">0.00</strong></div>
+                </div>
+            </div>
+
+            <div id="loanEmptyBox" style="display:none;text-align:center;padding:24px 8px;">
+                <div style="font-size:40px;line-height:1;">🏦</div>
+                <div style="font-weight:700;font-size:16px;margin:10px 0 4px;color:var(--primary-dark);">No loan set up yet</div>
+                <div class="loan-progress-text" style="margin-bottom:14px;">Enter the loan amount, rate and term. Interest and total payment are calculated for you.</div>
+                <button type="button" class="modal-btn modal-btn-submit" id="setupLoanBtn">Set Up Loan</button>
+            </div>
+
+            <div id="loanPayBox" style="display:none;">
+                <div class="loan-section-title">Loan Payments</div>
+                <div class="loan-progress-text" id="loanHint" style="margin-bottom:8px;"></div>
+                <div class="loan-table-wrap">
+                    <table class="loan-table">
+                        <thead><tr><th>Date</th><th>Particular</th><th class="r">Amount</th></tr></thead>
+                        <tbody id="loanPayBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="modal-btn modal-btn-cancel" id="cancelLoanModal">Close</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="loanSettingsModal">
+    <div class="modal-content loan-set">
+        <div class="loan-set-head">
+            <div class="loan-set-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
+            </div>
+            <div><h3 id="loanSetTitle">Loan Settings</h3><p>Enter the basics, the rest is calculated</p></div>
+            <button class="loan-set-x" id="closeLoanSettings" aria-label="Close">&times;</button>
+        </div>
+        <div class="loan-set-body">
+            <div class="loan-field">
+                <label for="loanNameInput">Loan Name</label>
+                <div class="loan-input"><input type="text" id="loanNameInput" placeholder="e.g., Bank Loan"></div>
+            </div>
+            <div class="loan-row">
+                <div class="loan-field">
+                    <label for="loanAmountInput">Loan Amount</label>
+                    <div class="loan-input"><i>₹</i><input type="number" id="loanAmountInput" inputmode="decimal" placeholder="0"></div>
+                </div>
+                <div class="loan-field">
+                    <label for="loanRateInput">Interest Rate</label>
+                    <div class="loan-input"><input type="number" id="loanRateInput" step="0.01" inputmode="decimal" placeholder="0"><i>% / yr</i></div>
+                </div>
+            </div>
+            <div class="loan-field">
+                <label for="loanMonthsInput">Loan Term</label>
+                <div class="loan-input"><input type="number" id="loanMonthsInput" min="1" step="1" inputmode="numeric" placeholder="e.g., 108"><i>months</i></div>
+            </div>
+
+            <div class="loan-row">
+                <div class="loan-field">
+                    <label for="loanPayDayInput">Payment Day</label>
+                    <div class="loan-input"><input type="number" id="loanPayDayInput" min="1" max="31" step="1" inputmode="numeric" placeholder="e.g., 5"><i>of every month</i></div>
+                </div>
+                <div class="loan-field">
+                    <label for="loanFirstPayInput">First Payment Month</label>
+                    <div class="loan-input"><input type="month" id="loanFirstPayInput"></div>
+                </div>
+            </div>
+            <small style="display:block;margin-top:-8px;font-size:11.5px;color:var(--text-muted);">Each installment is due on this day every month. In shorter months the last day of the month is used.</small>
+
+            <div class="loan-calc">
+                <div class="loan-calc-title">Auto Calculated</div>
+                <div class="loan-calc-grid">
+                    <div><span>Monthly Installment</span><strong id="loanCalcEmi">—</strong></div>
+                    <div><span>Interest Payable</span><strong id="loanCalcInterest">—</strong></div>
+                    <div class="wide"><span>Total Payment</span><strong id="loanCalcTotal">—</strong></div>
+                </div>
+            </div>
+
+            <div class="loan-field">
+                <label for="loanLedgerSelect">Loan Ledger</label>
+                <div class="loan-input"><select id="loanLedgerSelect"></select></div>
+                <small>Money added to this ledger (for example by Ledger Transfer) counts as a loan payment.</small>
+            </div>
+        </div>
+        <div class="loan-set-foot">
+            <button type="button" class="loan-btn ghost" id="cancelLoanEdit">Cancel</button>
+            <button type="button" class="loan-btn primary" id="saveLoanBtn">Save Loan</button>
+        </div>
+    </div>
+</div>
+
 <div class="modal-overlay" id="ledgerTransferModal">
     <div class="modal-content">
         <div class="modal-header"><h3>Ledger to Ledger Transfer</h3><button class="modal-close" id="closeLedgerTransferModal">&times;</button></div>
@@ -1927,6 +2144,16 @@ document.addEventListener('DOMContentLoaded', function() {
     const signupMsg = document.getElementById('signupMsg');
     const currentUserEl = document.getElementById('currentUser');
     const connStatusEl = document.getElementById('connStatus');
+    // Idle text under the clock: next loan payment (if a loan is pending), otherwise empty
+    let headerLoanInfo = null;
+    function setIdleStatus() {
+        connStatusEl.classList.remove('online', 'offline', 'loan-ok', 'loan-soon', 'loan-over');
+        if (headerLoanInfo) {
+            connStatusEl.textContent = headerLoanInfo.text;
+            connStatusEl.classList.add('loan-' + headerLoanInfo.level);
+        } else connStatusEl.textContent = '';
+    }
+    function clearLoanStatusClasses() { connStatusEl.classList.remove('loan-ok', 'loan-soon', 'loan-over'); }
 
     let currentUser = null;
 
@@ -1991,9 +2218,7 @@ document.addEventListener('DOMContentLoaded', function() {
         appContainer.classList.remove('hidden');
         const displayName = user.user_metadata?.username || user.user_metadata?.mobile || user.email?.split('@')[0] || 'USER';
         currentUserEl.textContent = displayName.toUpperCase();
-        connStatusEl.textContent = '● Online';
-        connStatusEl.classList.add('online');
-        connStatusEl.classList.remove('offline');
+        setIdleStatus();
         loadAllData();
     }
 
@@ -2253,11 +2478,12 @@ document.addEventListener('DOMContentLoaded', function() {
         autoSaveTimer = setTimeout(async () => {
             const saved = await saveDailyData();
             if (saved) {
+                clearLoanStatusClasses();
                 connStatusEl.textContent = '● Auto-saved';
                 connStatusEl.classList.add('online');
                 setTimeout(() => {
                     if (connStatusEl.textContent === '● Auto-saved') {
-                        connStatusEl.textContent = '● Online';
+                        setIdleStatus();
                     }
                 }, 1200);
             }
@@ -2296,9 +2522,10 @@ document.addEventListener('DOMContentLoaded', function() {
     datePicker.addEventListener('change', async () => {
         updateDateDisplay();
         if (currentUser) {
+            clearLoanStatusClasses();
             connStatusEl.textContent = '● Loading…';
             await loadDailyData();
-            connStatusEl.textContent = '● Online';
+            setIdleStatus();
             renderDailyTables();
             applySearchFilter();
             showToast('Loaded data for ' + datePicker.value, 'success');
@@ -2413,7 +2640,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!currentUser || dataLoaded) return;
         dataLoaded = true;
         connStatusEl.textContent = '● Syncing…';
-        connStatusEl.classList.remove('online','offline');
+        connStatusEl.classList.remove('online','offline','loan-ok','loan-soon','loan-over');
 
         try {
             const { data: ledgersData, error: e1 } = await sb.from('ledgers').select('*').order('created_at');
@@ -2484,10 +2711,11 @@ document.addEventListener('DOMContentLoaded', function() {
             // Expiry info loads last and separately, so a problem here can never block the rest of the app
             try { await loadExpiryFromDb(); updateNextExpiryHeader(); } catch (e) { console.error('Expiry load failed:', e); }
 
-            connStatusEl.textContent = '● Online';
-            connStatusEl.classList.add('online');
+            await loadLoanForHeader();
+            setIdleStatus();
         } catch (err) {
             console.error('Load error:', err);
+            clearLoanStatusClasses();
             connStatusEl.textContent = '● Sync error';
             connStatusEl.classList.add('offline');
             showToast('Error loading data: ' + err.message, 'error');
@@ -4123,6 +4351,7 @@ document.addEventListener('DOMContentLoaded', function() {
         updateLedgerDropdowns();
         updateMultiLedgerTotalDisplay();
         updateHistoryCurrentBalance(historyLedgerFilter.value);
+        updateHeaderLoan();
     }
 
     async function creditToLedger(ledgerName, amount, caption, type, sourceId) {
@@ -4147,6 +4376,7 @@ document.addEventListener('DOMContentLoaded', function() {
         updateLedgerDropdowns();
         updateMultiLedgerTotalDisplay();
         updateHistoryCurrentBalance(historyLedgerFilter.value);
+        updateHeaderLoan();
     }
 
     /* ============ LEDGER TRANSFER SUBMIT ============ */
@@ -4210,6 +4440,7 @@ document.addEventListener('DOMContentLoaded', function() {
         updateMultiLedgerTotalDisplay();
         updateHistoryCurrentBalance(historyLedgerFilter.value);
         populateTransferSelects();
+        updateHeaderLoan();
 
         transferAmountInput.value = '';
         closeModal(ledgerTransferModal);
@@ -4635,6 +4866,233 @@ document.addEventListener('DOMContentLoaded', function() {
         txnParticularInput.value = ''; txnAmountInput.value = '';
         closeModal(newTransactionModal);
         showToast('Transaction added', 'success');
+    });
+
+    /* ============ LOAN PAYMENT ============ */
+    const LOAN_DEFAULTS = { name: 'Loan', loan_amount: 500000, interest_rate: 10, months: 108 };
+    let loan = null;
+    const lq = id => document.getElementById(id);
+    const loanNum = v => parseFloat(v) || 0;
+    const loanEsc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    function loanDateFmt(d) { if (!d) return ''; const [y, m, dd] = String(d).slice(0, 10).split('-'); return `${dd}/${m}/${y}`; }
+    function loanTablesMissing(err) { return err && (err.code === '42P01' || err.code === 'PGRST205' || /does not exist|schema cache/i.test(err.message || '')); }
+
+    // Loan payments come straight from the chosen ledger's history:
+    // money added to that ledger counts as a payment (opening balance / manual adjustment excluded).
+    function loanLedgerEntries() {
+        if (!loan || !loan.ledger_name) return [];
+        return ledgerHistory
+            .filter(h => h.ledgerName === loan.ledger_name && h.type !== 'Opening' && h.type !== 'Adjustment' && (!h.isDebit || h.type === 'Reversal'))
+            .map(h => ({ date: h.date, caption: h.caption, amount: h.isDebit ? -h.amount : h.amount }))
+            .sort((x, y) => String(y.date).localeCompare(String(x.date)));
+    }
+
+    function loanAddMonths(dateStr, k, dayOverride) {
+        const parts = String(dateStr).slice(0, 10).split('-').map(Number);
+        const y = parts[0], m = parts[1], d = dayOverride || parts[2] || 1;
+        const first = new Date(y, m - 1 + k, 1);
+        const dim = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+        return new Date(first.getFullYear(), first.getMonth(), Math.min(d, dim));
+    }
+    function loanFmtLong(dt) { return dt.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }); }
+    function renderLoanNext(paid, balance, emi) {
+        const box = lq('loanNextBox');
+        box.classList.remove('overdue');
+        const dateEl = lq('loanNextDate'), amtEl = lq('loanNextAmt'), noteEl = lq('loanNextNote');
+        amtEl.textContent = ''; noteEl.textContent = '';
+        if (balance <= 0 && (parseFloat(loan.total_payment) || 0) > 0) { dateEl.textContent = 'Loan fully paid'; return; }
+        if (!(emi > 0)) { dateEl.textContent = '—'; noteEl.textContent = 'Set the loan term in settings.'; return; }
+        if (!loan.first_payment_date) { dateEl.textContent = '—'; noteEl.textContent = 'Set the payment day and first payment month in settings.'; return; }
+        const covered = Math.floor(Math.max(paid, 0) / emi + 1e-9);   // installments fully paid
+        const due = loanAddMonths(loan.first_payment_date, covered, parseInt(loan.payment_day, 10) || 0);
+        const amount = Math.min(emi * (covered + 1) - Math.max(paid, 0), balance);
+        const today = new Date(); today.setHours(0, 0, 0, 0);
+        const diff = Math.round((due - today) / 86400000);
+        dateEl.textContent = loanFmtLong(due);
+        amtEl.textContent = fmtCurrency(amount);
+        if (diff < 0) { box.classList.add('overdue'); noteEl.textContent = 'Overdue by ' + (-diff) + (diff === -1 ? ' day' : ' days'); }
+        else if (diff === 0) noteEl.textContent = 'Due today';
+        else noteEl.textContent = 'Due in ' + diff + (diff === 1 ? ' day' : ' days');
+    }
+
+    // Next loan payment shown under the clock (only while the loan is pending)
+    function updateHeaderLoan() {
+        let info = null;
+        try {
+            if (loan) {
+                const total = parseFloat(loan.total_payment) || 0;
+                const paid = Math.max(loanLedgerEntries().reduce((a, e) => a + e.amount, 0), 0);
+                const balance = Math.max(total - paid, 0);
+                const emi = parseFloat(loan.emi) || 0;
+                if (balance > 0 && emi > 0 && loan.first_payment_date) {
+                    const covered = Math.floor(paid / emi + 1e-9);
+                    const due = loanAddMonths(loan.first_payment_date, covered, parseInt(loan.payment_day, 10) || 0);
+                    const amount = Math.min(emi * (covered + 1) - paid, balance);
+                    const today = new Date(); today.setHours(0, 0, 0, 0);
+                    const diff = Math.round((due - today) / 86400000);
+                    info = {
+                        text: 'Next loan: ' + loanFmtLong(due) + ' · ' + fmtCurrency(amount) + (diff < 0 ? ' (overdue)' : ''),
+                        level: diff < 0 ? 'over' : (diff <= 3 ? 'soon' : 'ok')
+                    };
+                }
+            }
+        } catch (e) { console.error('Header loan failed:', e); }
+        headerLoanInfo = info;
+        if (!connStatusEl.textContent.startsWith('● ')) setIdleStatus();   // do not overwrite Syncing / Loading / Saved messages
+    }
+    async function loadLoanForHeader() {
+        try {
+            const { data, error } = await sb.from('loans').select('*').order('created_at').limit(1);
+            if (!error) loan = (data && data[0]) || null;
+        } catch (e) { /* loan tables may not exist yet */ }
+        updateHeaderLoan();
+    }
+
+    function showLoanSections(which) { // which: 'notice' | 'setup' | 'main'
+        lq('loanNotice').style.display = which === 'notice' ? 'block' : 'none';
+        lq('loanSummaryBox').style.display = which === 'main' ? 'block' : 'none';
+        lq('loanPayBox').style.display = which === 'main' ? 'block' : 'none';
+        lq('loanEmptyBox').style.display = which === 'setup' ? 'block' : 'none';
+    }
+    // EMI (reducing balance, rounded to whole rupee) -> total payment -> interest payable
+    function calcLoan(amount, ratePct, months) {
+        if (!(amount > 0) || !(months > 0)) return null;
+        const r = ratePct / 100 / 12;
+        const raw = r > 0 ? amount * r / (1 - Math.pow(1 + r, -months)) : amount / months;
+        const emi = Math.round(raw);
+        const total = emi * months;
+        return { emi, total, interest: total - amount };
+    }
+    function updateLoanCalc() {
+        const c = calcLoan(loanNum(lq('loanAmountInput').value), loanNum(lq('loanRateInput').value), Math.round(loanNum(lq('loanMonthsInput').value)));
+        lq('loanCalcEmi').textContent = c ? fmtCurrency(c.emi) : '—';
+        lq('loanCalcInterest').textContent = c ? fmtCurrency(c.interest) : '—';
+        lq('loanCalcTotal').textContent = c ? fmtCurrency(c.total) : '—';
+        return c;
+    }
+    function fillLoanLedgerSelect() {
+        const sel = lq('loanLedgerSelect');
+        const cur = loan && loan.ledger_name ? loan.ledger_name : '';
+        sel.innerHTML = '<option value="">— Select ledger —</option>' +
+            ledgers.map(l => `<option value="${loanEsc(l.name)}"${l.name === cur ? ' selected' : ''}>${loanEsc(l.name)}</option>`).join('');
+    }
+    function fillLoanEditForm() {
+        const l = loan || LOAN_DEFAULTS;
+        lq('loanNameInput').value = l.name || '';
+        lq('loanAmountInput').value = l.loan_amount;
+        lq('loanRateInput').value = l.interest_rate;
+        const tot = (loan ? parseFloat(loan.total_payment) : 0) || 0;
+        const em = loan ? parseFloat(loan.emi) || 0 : 0;
+        lq('loanMonthsInput').value = loan ? (em > 0 ? Math.round(tot / em) : '') : (l.months || '');
+        const fp = loan && loan.first_payment_date ? String(loan.first_payment_date).slice(0, 10) : '';
+        lq('loanFirstPayInput').value = fp ? fp.slice(0, 7) : '';
+        lq('loanPayDayInput').value = loan ? (loan.payment_day || (fp ? parseInt(fp.slice(8, 10), 10) : '') || '') : '';
+        fillLoanLedgerSelect();
+        updateLoanCalc();
+    }
+    function renderLoan() {
+        if (!loan) { lq('toggleLoanEdit').style.display = 'none'; showLoanSections('setup'); updateHeaderLoan(); return; }
+        const entries = loanLedgerEntries();
+        const total = parseFloat(loan.total_payment) || 0;
+        const paid = entries.reduce((a, e) => a + e.amount, 0);
+        const balance = Math.max(total - paid, 0);
+        const pct = total > 0 ? Math.max(Math.min(paid / total * 100, 100), 0) : 0;
+        lq('loanSumAmount').textContent = fmtCurrency(loan.loan_amount);
+        lq('loanSumRate').textContent = (parseFloat(loan.interest_rate) || 0) + '%';
+        lq('loanSumInterest').textContent = fmtCurrency(loan.interest_payable);
+        lq('loanSumTotal').textContent = fmtCurrency(total);
+        lq('loanSumPaid').textContent = fmtCurrency(paid);
+        lq('loanSumBalance').textContent = fmtCurrency(balance);
+        const emi = parseFloat(loan.emi) || 0;
+        const circ = 326.73;
+        lq('loanRingArc').style.strokeDashoffset = (circ * (1 - pct / 100)).toFixed(2);
+        if (balance <= 0 && total > 0) {
+            lq('loanRingMain').textContent = '0'; lq('loanRingSub').textContent = 'months left';
+            lq('loanProgressText').textContent = 'Loan fully paid';
+        } else if (emi > 0) {
+            const totalMonths = Math.round(total / emi);
+            const left = Math.min(Math.ceil(balance / emi - 1e-9), totalMonths);
+            lq('loanRingMain').textContent = left;
+            lq('loanRingSub').textContent = 'of ' + totalMonths + ' months left';
+            lq('loanProgressText').textContent = `Installment ${fmtCurrency(emi)} · ${pct.toFixed(1)}% paid`;
+        } else {
+            lq('loanRingMain').textContent = pct.toFixed(0) + '%';
+            lq('loanRingSub').textContent = 'paid';
+            lq('loanProgressText').textContent = 'Set loan term in settings to see months left';
+        }
+        renderLoanNext(paid, balance, emi);
+        updateHeaderLoan();
+        lq('loanHint').textContent = loan.ledger_name
+            ? 'Taken from ledger: ' + loan.ledger_name + ' (use Ledger Transfer into it to record a payment)'
+            : 'Choose the Loan Ledger in settings (gear icon) to track payments.';
+        lq('loanPayBody').innerHTML = entries.length ? entries.map(e => `
+            <tr>
+                <td>${loanDateFmt(e.date)}</td>
+                <td>${loanEsc(e.caption)}</td>
+                <td class="r">${fmtCurrency(e.amount)}</td>
+            </tr>`).join('') : '<tr><td colspan="3" style="text-align:center;color:var(--text-muted);">No payments yet</td></tr>';
+        lq('toggleLoanEdit').style.display = 'flex';
+        showLoanSections('main');
+    }
+    async function loadLoanData() {
+        const { data: lo, error } = await sb.from('loans').select('*').order('created_at').limit(1);
+        if (error) {
+            if (loanTablesMissing(error)) {
+                lq('loanNotice').innerHTML = 'Loan tables are not created yet. Run the loan SQL setup in the Supabase SQL Editor, then open this window again.';
+                showLoanSections('notice');
+            } else showToast('DB error: ' + error.message, 'error');
+            return false;
+        }
+        loan = (lo && lo[0]) || null;
+        return true;
+    }
+
+    lq('openLoanModal').addEventListener('click', async () => {
+        openModal(lq('loanModal'));
+        if (await loadLoanData()) renderLoan();
+    });
+    ['closeLoanModal', 'cancelLoanModal'].forEach(id => lq(id).addEventListener('click', () => closeModal(lq('loanModal'))));
+    function openLoanSettings() {
+        fillLoanEditForm();
+        lq('loanSetTitle').textContent = loan ? 'Loan Settings' : 'Set Up Loan';
+        openModal(lq('loanSettingsModal'));
+    }
+    lq('toggleLoanEdit').addEventListener('click', openLoanSettings);
+    lq('setupLoanBtn').addEventListener('click', openLoanSettings);
+    ['closeLoanSettings', 'cancelLoanEdit'].forEach(id => lq(id).addEventListener('click', () => closeModal(lq('loanSettingsModal'))));
+    ['loanAmountInput', 'loanRateInput', 'loanMonthsInput'].forEach(id => lq(id).addEventListener('input', updateLoanCalc));
+
+    lq('saveLoanBtn').addEventListener('click', async () => {
+        const amount = loanNum(lq('loanAmountInput').value);
+        const c = calcLoan(amount, loanNum(lq('loanRateInput').value), Math.round(loanNum(lq('loanMonthsInput').value)));
+        if (amount <= 0) { showToast('Enter the loan amount.', 'error'); return; }
+        if (!c) { showToast('Enter the loan term in months.', 'error'); return; }
+        const payDay = parseInt(lq('loanPayDayInput').value, 10) || 0;
+        const firstMonth = lq('loanFirstPayInput').value;
+        if (firstMonth && (payDay < 1 || payDay > 31)) { showToast('Enter a payment day between 1 and 31.', 'error'); return; }
+        const rec = {
+            name: lq('loanNameInput').value.trim() || 'Loan',
+            loan_amount: amount,
+            interest_rate: loanNum(lq('loanRateInput').value),
+            interest_payable: c.interest,
+            total_payment: c.total,
+            emi: c.emi,
+            ledger_name: lq('loanLedgerSelect').value || null,
+            first_payment_date: firstMonth ? firstMonth + '-01' : null,
+            payment_day: payDay >= 1 && payDay <= 31 ? payDay : null
+        };
+        let res;
+        if (loan) res = await sb.from('loans').update(rec).eq('id', loan.id).select().single();
+        else res = await sb.from('loans').insert({ ...rec, user_id: currentUser.id }).select().single();
+        if (res.error) {
+            if (/ledger_name|first_payment_date|payment_day/.test(res.error.message || '')) showToast('Run the loan column SQL in Supabase (payment_day), then save again.', 'error');
+            else showToast('DB error: ' + res.error.message, 'error');
+            return;
+        }
+        loan = res.data;
+        closeModal(lq('loanSettingsModal'));
+        renderLoan();
+        showToast('Loan saved', 'success');
     });
 
     /* ============ DELETE HANDLERS ============ */
