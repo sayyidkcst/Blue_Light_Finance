@@ -997,6 +997,49 @@
         .loan-next small { display: block; font-size: 12px; color: var(--text-muted); margin-top: 2px; }
         .loan-next.overdue { background: #fef2f2; border-color: #fecaca; }
         .loan-next.overdue span, .loan-next.overdue small { color: #dc2626; }
+
+        .loan-btn.danger { background: #fef2f2; color: #dc2626; }
+        .loan-btn.danger:hover { background: #fee2e2; }
+        .loan-btn.danger-solid { background: #dc2626; color: #fff; box-shadow: 0 4px 12px rgba(220,38,38,.28); }
+        .loan-btn.danger-solid:hover { filter: brightness(1.07); }
+        .loan-del-confirm { margin: 0 20px; padding: 12px 14px; border-radius: 12px; background: #fef2f2; border: 1px solid #fecaca; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+        .loan-del-confirm strong { display: block; color: #b91c1c; font-size: 14px; }
+        .loan-del-confirm small { display: block; color: #7f1d1d; font-size: 12px; margin-top: 2px; line-height: 1.4; }
+        .loan-del-actions { display: flex; gap: 8px; margin-left: auto; }
+
+        .ledger-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 8px; max-height: 196px; overflow-y: auto; padding: 2px; margin-top: 4px; }
+        .ledger-tile { text-align: left; background: #fff; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 8px 10px; cursor: pointer; font-family: inherit; display: flex; flex-direction: column; gap: 2px; transition: border-color .12s, background .12s, box-shadow .12s; min-width: 0; }
+        .ledger-tile:hover { border-color: #93c5fd; }
+        .ledger-tile.active { border-color: #2563eb; background: #eff6ff; box-shadow: 0 0 0 3px rgba(37,99,235,.14); }
+        .ledger-tile .lt-name { font-size: 13px; font-weight: 700; color: var(--primary-dark); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .ledger-tile .lt-bal { font-size: 12px; color: #16a34a; font-weight: 600; }
+        .ledger-tile .lt-bal.neg { color: #dc2626; }
+        .ledger-tile.none .lt-name { color: var(--text-muted); font-weight: 600; }
+        .ledger-grid-empty { font-size: 13px; color: var(--text-muted); padding: 6px 2px; grid-column: 1 / -1; }
+
+        .loan-days { margin-top: 8px; padding: 5px 14px; border-radius: 999px; background: #2563eb; color: #fff; font-size: 14px; font-weight: 800; letter-spacing: .2px; box-shadow: 0 3px 10px rgba(37,99,235,.28); }
+        .loan-days.soon { background: #f59e0b; box-shadow: 0 3px 10px rgba(245,158,11,.32); }
+        .loan-days.over { background: #dc2626; box-shadow: 0 3px 10px rgba(220,38,38,.3); }
+
+        /* ===== Beautiful comboboxes ===== */
+        select {
+            -webkit-appearance: none; -moz-appearance: none; appearance: none;
+            background-color: #fff !important;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
+            background-repeat: no-repeat !important;
+            background-position: right 12px center !important;
+            background-size: 16px !important;
+            border: 1.5px solid #e2e8f0 !important;
+            border-radius: 10px !important;
+            padding: 10px 38px 10px 14px !important;
+            font-size: 14px; font-weight: 600; color: var(--primary-dark);
+            cursor: pointer; outline: none;
+            transition: border-color .15s, box-shadow .15s, background-color .15s;
+        }
+        select:hover { border-color: #93c5fd !important; }
+        select:focus { border-color: #2563eb !important; box-shadow: 0 0 0 3px rgba(37,99,235,.15); }
+        select:disabled { background-color: #f1f5f9 !important; cursor: not-allowed; opacity: .7; }
+        select option { font-weight: 500; padding: 8px; }
 </style>
 </head>
 <body>
@@ -1448,6 +1491,7 @@
                             <span>Next Payment</span>
                             <strong id="loanNextDate">—</strong>
                             <em id="loanNextAmt"></em>
+                            <b class="loan-days" id="loanNextDays" style="display:none;"></b>
                             <small id="loanNextNote"></small>
                         </div>
                     </div>
@@ -1540,7 +1584,15 @@
                 <small>Money added to this ledger (for example by Ledger Transfer) counts as a loan payment.</small>
             </div>
         </div>
+        <div class="loan-del-confirm" id="loanDelConfirm" style="display:none;">
+            <div><strong>Delete this loan?</strong><small>The loan details and progress are removed. Your ledger entries are not changed.</small></div>
+            <div class="loan-del-actions">
+                <button type="button" class="loan-btn ghost" id="loanDelKeep">Keep</button>
+                <button type="button" class="loan-btn danger-solid" id="loanDelYes">Yes, Delete</button>
+            </div>
+        </div>
         <div class="loan-set-foot">
+            <button type="button" class="loan-btn danger" id="deleteLoanBtn" style="margin-right:auto;display:none;">Delete Loan</button>
             <button type="button" class="loan-btn ghost" id="cancelLoanEdit">Cancel</button>
             <button type="button" class="loan-btn primary" id="saveLoanBtn">Save Loan</button>
         </div>
@@ -2919,7 +2971,6 @@ document.addEventListener('DOMContentLoaded', function() {
     openExpenseModalBtn.addEventListener('click', () => { openModal(expenseModal); expenseCaptionInput.focus(); });
     closeExpenseModalBtn.addEventListener('click', () => closeModal(expenseModal));
     cancelExpenseBtn.addEventListener('click', () => closeModal(expenseModal));
-    expenseModal.addEventListener('click', e => { if (e.target === expenseModal) closeModal(expenseModal); });
     expenseCaptionInput.addEventListener('keydown', e => {
         if (e.key === 'Enter') { e.preventDefault(); expenseAmountInput.focus(); expenseAmountInput.select(); }
     });
@@ -2930,7 +2981,6 @@ document.addEventListener('DOMContentLoaded', function() {
     openBankExpenseModalBtn.addEventListener('click', () => { openModal(bankExpenseModal); bankExpenseCaptionInput.focus(); });
     closeBankExpenseModalBtn.addEventListener('click', () => closeModal(bankExpenseModal));
     cancelBankExpenseBtn.addEventListener('click', () => closeModal(bankExpenseModal));
-    bankExpenseModal.addEventListener('click', e => { if (e.target === bankExpenseModal) closeModal(bankExpenseModal); });
     bankExpenseCaptionInput.addEventListener('keydown', e => {
         if (e.key === 'Enter') { e.preventDefault(); bankExpenseAmountInput.focus(); bankExpenseAmountInput.select(); }
     });
@@ -2945,7 +2995,6 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     closeSmartPayIncomeModalBtn.addEventListener('click', () => closeModal(smartPayIncomeModal));
     cancelSmartPayIncomeBtn.addEventListener('click', () => closeModal(smartPayIncomeModal));
-    smartPayIncomeModal.addEventListener('click', e => { if (e.target === smartPayIncomeModal) closeModal(smartPayIncomeModal); });
     smartPayInvoiceInput.addEventListener('keydown', e => {
         if (e.key === 'Enter') { e.preventDefault(); incomeLedgerSelect.focus(); }
     });
@@ -2962,12 +3011,10 @@ document.addEventListener('DOMContentLoaded', function() {
     document.getElementById('openNewLedgerModal').addEventListener('click', () => { openModal(newLedgerModal); ledgerNameInput.focus(); });
     document.getElementById('closeNewLedgerModal').addEventListener('click', () => closeModal(newLedgerModal));
     document.getElementById('cancelNewLedger').addEventListener('click', () => closeModal(newLedgerModal));
-    newLedgerModal.addEventListener('click', e => { if (e.target === newLedgerModal) closeModal(newLedgerModal); });
     ledgerNameInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ledgerOpeningBalanceInput.focus(); } });
     ledgerOpeningBalanceInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submitLedgerBtn.click(); } });
     closeLedgerModalBtn.addEventListener('click', () => closeModal(ledgerModal));
     cancelLedgerBtn.addEventListener('click', () => closeModal(ledgerModal));
-    ledgerModal.addEventListener('click', e => { if (e.target === ledgerModal) closeModal(ledgerModal); });
 
     /* ============ MULTI LEDGER MODAL ============ */
     function populateMultiLedgerSelect() {
@@ -3061,7 +3108,6 @@ document.addEventListener('DOMContentLoaded', function() {
     openMultiLedgerModalBtn.addEventListener('click', openMultiLedger);
     closeMultiLedgerModalBtn.addEventListener('click', () => closeModal(multiLedgerModal));
     closeMultiLedgerBtn.addEventListener('click', () => closeModal(multiLedgerModal));
-    multiLedgerModal.addEventListener('click', e => { if (e.target === multiLedgerModal) closeModal(multiLedgerModal); });
 
     /* ============ LEDGER TRANSFER ============ */
     function populateTransferSelects() {
@@ -3143,7 +3189,6 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     closeLedgerTransferModalBtn.addEventListener('click', () => closeModal(ledgerTransferModal));
     cancelLedgerTransferBtn.addEventListener('click', () => closeModal(ledgerTransferModal));
-    ledgerTransferModal.addEventListener('click', e => { if (e.target === ledgerTransferModal) closeModal(ledgerTransferModal); });
 
     transferAmountInput.addEventListener('keydown', e => {
         if (e.key === 'Enter') { e.preventDefault(); transferCaptionInput.focus(); transferCaptionInput.select(); }
@@ -3155,7 +3200,6 @@ document.addEventListener('DOMContentLoaded', function() {
     /* ============ EDIT LEDGER MODAL ============ */
     closeEditLedgerModalBtn.addEventListener('click', () => closeModal(editLedgerModal));
     cancelEditLedgerBtn.addEventListener('click', () => closeModal(editLedgerModal));
-    editLedgerModal.addEventListener('click', e => { if (e.target === editLedgerModal) closeModal(editLedgerModal); });
     editLedgerNameInput.addEventListener('keydown', e => {
         if (e.key === 'Enter') { e.preventDefault(); editLedgerBalanceInput.focus(); editLedgerBalanceInput.select(); }
     });
@@ -3166,7 +3210,6 @@ document.addEventListener('DOMContentLoaded', function() {
     /* ============ EDIT HISTORY MODAL ============ */
     closeEditHistoryModalBtn.addEventListener('click', () => closeModal(editHistoryModal));
     cancelEditHistoryBtn.addEventListener('click', () => closeModal(editHistoryModal));
-    editHistoryModal.addEventListener('click', e => { if (e.target === editHistoryModal) closeModal(editHistoryModal); });
     editHistoryCaptionInput.addEventListener('keydown', e => {
         if (e.key === 'Enter') { e.preventDefault(); editHistoryAmountInput.focus(); editHistoryAmountInput.select(); }
     });
@@ -3180,7 +3223,6 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     closeLedgerHistoryModalBtn.addEventListener('click', () => closeModal(ledgerHistoryModal));
     closeHistoryBtn.addEventListener('click', () => closeModal(ledgerHistoryModal));
-    ledgerHistoryModal.addEventListener('click', e => { if (e.target === ledgerHistoryModal) closeModal(ledgerHistoryModal); });
 
     historyLedgerFilter.addEventListener('change', renderHistoryTable);
     historySearchInput.addEventListener('input', renderHistoryTable);
@@ -3293,7 +3335,6 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     document.getElementById('closeMonthlyExpenceModal').addEventListener('click', () => closeModal(monthlyExpenceModal));
     document.getElementById('closeMonthlyExpenceBtn').addEventListener('click', () => closeModal(monthlyExpenceModal));
-    monthlyExpenceModal.addEventListener('click', e => { if (e.target === monthlyExpenceModal) closeModal(monthlyExpenceModal); });
     monthlyExpenceFrom.addEventListener('change', renderMonthlyExpence);
     monthlyExpenceTo.addEventListener('change', renderMonthlyExpence);
     monthlyExpenceType.addEventListener('change', renderMonthlyExpence);
@@ -3517,7 +3558,6 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     document.getElementById('closeNotepadModal').addEventListener('click', npClose);
     document.getElementById('closeNotepadBtn').addEventListener('click', npClose);
-    notepadModal.addEventListener('click', e => { if (e.target === notepadModal) npClose(); });
 
     document.getElementById('notepadNewBtn').addEventListener('click', npCreate);
     document.getElementById('notepadDeleteBtn').addEventListener('click', () => npDelete(npActive));
@@ -3624,7 +3664,6 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     document.getElementById('closeDailyExpenceModal').addEventListener('click', () => closeModal(dailyExpenceModal));
     document.getElementById('closeDailyExpenceBtn').addEventListener('click', () => closeModal(dailyExpenceModal));
-    dailyExpenceModal.addEventListener('click', e => { if (e.target === dailyExpenceModal) closeModal(dailyExpenceModal); });
     dailyExpenceDate.addEventListener('change', renderDailyExpence);
     dailyExpenceType.addEventListener('change', renderDailyExpence);
     datePicker.addEventListener('change', () => {
@@ -3936,7 +3975,6 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     closeNewTransactionModalBtn.addEventListener('click', () => closeModal(newTransactionModal));
     cancelNewTransactionBtn.addEventListener('click', () => closeModal(newTransactionModal));
-    newTransactionModal.addEventListener('click', e => { if (e.target === newTransactionModal) closeModal(newTransactionModal); });
 
     /* ============ PROFILE MODAL ============ */
     const profileModal = document.getElementById('profileModal');
@@ -3959,7 +3997,6 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     closeProfileModalBtn.addEventListener('click', () => closeModal(profileModal));
     cancelProfileModalBtn.addEventListener('click', () => closeModal(profileModal));
-    profileModal.addEventListener('click', e => { if (e.target === profileModal) closeModal(profileModal); });
 
     updateUsernameBtn.addEventListener('click', async () => {
         const newName = profileNewNameInput.value.trim();
@@ -4900,6 +4937,7 @@ document.addEventListener('DOMContentLoaded', function() {
         box.classList.remove('overdue');
         const dateEl = lq('loanNextDate'), amtEl = lq('loanNextAmt'), noteEl = lq('loanNextNote');
         amtEl.textContent = ''; noteEl.textContent = '';
+        const daysEl = lq('loanNextDays'); daysEl.style.display = 'none'; daysEl.className = 'loan-days';
         if (balance <= 0 && (parseFloat(loan.total_payment) || 0) > 0) { dateEl.textContent = 'Loan fully paid'; return; }
         if (!(emi > 0)) { dateEl.textContent = '—'; noteEl.textContent = 'Set the loan term in settings.'; return; }
         if (!loan.first_payment_date) { dateEl.textContent = '—'; noteEl.textContent = 'Set the payment day and first payment month in settings.'; return; }
@@ -4910,9 +4948,10 @@ document.addEventListener('DOMContentLoaded', function() {
         const diff = Math.round((due - today) / 86400000);
         dateEl.textContent = loanFmtLong(due);
         amtEl.textContent = fmtCurrency(amount);
-        if (diff < 0) { box.classList.add('overdue'); noteEl.textContent = 'Overdue by ' + (-diff) + (diff === -1 ? ' day' : ' days'); }
-        else if (diff === 0) noteEl.textContent = 'Due today';
-        else noteEl.textContent = 'Due in ' + diff + (diff === 1 ? ' day' : ' days');
+        daysEl.style.display = 'inline-block';
+        if (diff < 0) { box.classList.add('overdue'); daysEl.classList.add('over'); daysEl.textContent = 'Overdue by ' + (-diff) + (diff === -1 ? ' day' : ' days'); }
+        else if (diff === 0) { daysEl.classList.add('soon'); daysEl.textContent = 'Due today'; }
+        else { if (diff <= 3) daysEl.classList.add('soon'); daysEl.textContent = diff + (diff === 1 ? ' day left' : ' days left'); }
     }
 
     // Next loan payment shown under the clock (only while the loan is pending)
@@ -5055,12 +5094,27 @@ document.addEventListener('DOMContentLoaded', function() {
     function openLoanSettings() {
         fillLoanEditForm();
         lq('loanSetTitle').textContent = loan ? 'Loan Settings' : 'Set Up Loan';
+        lq('deleteLoanBtn').style.display = loan ? '' : 'none';
+        lq('loanDelConfirm').style.display = 'none';
         openModal(lq('loanSettingsModal'));
     }
     lq('toggleLoanEdit').addEventListener('click', openLoanSettings);
     lq('setupLoanBtn').addEventListener('click', openLoanSettings);
     ['closeLoanSettings', 'cancelLoanEdit'].forEach(id => lq(id).addEventListener('click', () => closeModal(lq('loanSettingsModal'))));
     ['loanAmountInput', 'loanRateInput', 'loanMonthsInput'].forEach(id => lq(id).addEventListener('input', updateLoanCalc));
+
+    lq('deleteLoanBtn').addEventListener('click', () => { lq('loanDelConfirm').style.display = 'flex'; });
+    lq('loanDelKeep').addEventListener('click', () => { lq('loanDelConfirm').style.display = 'none'; });
+    lq('loanDelYes').addEventListener('click', async () => {
+        if (!loan) return;
+        const { error } = await sb.from('loans').delete().eq('id', loan.id);
+        if (error) { showToast('DB error: ' + error.message, 'error'); return; }
+        loan = null;
+        lq('loanDelConfirm').style.display = 'none';
+        closeModal(lq('loanSettingsModal'));
+        renderLoan();
+        showToast('Loan deleted', 'success');
+    });
 
     lq('saveLoanBtn').addEventListener('click', async () => {
         const amount = loanNum(lq('loanAmountInput').value);
@@ -5094,6 +5148,70 @@ document.addEventListener('DOMContentLoaded', function() {
         renderLoan();
         showToast('Loan saved', 'success');
     });
+
+    /* ============ LEDGER GRID PICKERS ============ */
+    // Turns the ledger dropdowns into a grid of tiles. The original <select> stays in the page
+    // (hidden), so all existing code that reads/sets its value keeps working.
+    (function () {
+        const ids = ['bankExpenseLedger', 'incomeLedger', 'bankExpenseDepositLedger',
+                     'transferFromLedger', 'transferToLedger', 'txnLedger', 'editHistoryLedger', 'loanLedgerSelect'];
+        const valDesc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+        ids.forEach(id => {
+            const sel = document.getElementById(id);
+            if (!sel) return;
+            const wrapper = sel.parentElement.classList.contains('loan-input') ? sel.parentElement : sel;
+            const grid = document.createElement('div');
+            grid.className = 'ledger-grid';
+            grid.id = id + 'Grid';
+            wrapper.insertAdjacentElement('afterend', grid);
+            wrapper.style.display = 'none';
+
+            function render() {
+                const cur = valDesc.get.call(sel);
+                grid.innerHTML = '';
+                const opts = Array.from(sel.options).filter(o => !o.disabled);
+                if (!opts.length) {
+                    const n = document.createElement('div');
+                    n.className = 'ledger-grid-empty';
+                    n.textContent = 'No ledgers yet';
+                    grid.appendChild(n);
+                    return;
+                }
+                opts.forEach(o => {
+                    const m = /^(.*?)\s*\(([-\d.,]+)\)$/.exec(o.textContent.trim());
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'ledger-tile' + (o.value === cur ? ' active' : '') + (o.value === '' ? ' none' : '');
+                    const nm = document.createElement('span');
+                    nm.className = 'lt-name';
+                    nm.textContent = o.value === '' ? 'None' : (m ? m[1] : o.textContent.trim());
+                    btn.appendChild(nm);
+                    if (m && o.value !== '') {
+                        const b = document.createElement('span');
+                        b.className = 'lt-bal' + (m[2].startsWith('-') ? ' neg' : '');
+                        b.textContent = m[2];
+                        btn.appendChild(b);
+                    }
+                    btn.title = o.textContent.trim();
+                    btn.addEventListener('click', () => {
+                        valDesc.set.call(sel, o.value);
+                        sel.dispatchEvent(new Event('change', { bubbles: true }));
+                        render();
+                    });
+                    grid.appendChild(btn);
+                });
+            }
+            // keep the grid in sync when other code sets .value or rebuilds the options
+            Object.defineProperty(sel, 'value', {
+                configurable: true,
+                get() { return valDesc.get.call(sel); },
+                set(v) { valDesc.set.call(sel, v); render(); }
+            });
+            new MutationObserver(render).observe(sel, { childList: true, subtree: true, attributes: true, attributeFilter: ['selected', 'disabled'] });
+            sel.addEventListener('change', render);
+            render();
+        });
+    })();
 
     /* ============ DELETE HANDLERS ============ */
     // If the deleted expense also deposited into another ledger, take that amount back out.
@@ -5511,7 +5629,6 @@ document.addEventListener('DOMContentLoaded', function() {
     document.getElementById('savingsLine').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showSavingsSplit(); } });
     document.getElementById('closeSavingsModal').addEventListener('click', () => closeModal(savingsModal));
     document.getElementById('closeSavingsBtn').addEventListener('click', () => closeModal(savingsModal));
-    savingsModal.addEventListener('click', e => { if (e.target === savingsModal) closeModal(savingsModal); });
 
     /* ============ EXPIRY INFO ============ */
     const expiryModal = document.getElementById('expiryModal');
@@ -5612,7 +5729,6 @@ document.addEventListener('DOMContentLoaded', function() {
     document.getElementById('openExpiryModal').addEventListener('click', () => { renderExpiryList(); openModal(expiryModal); });
     document.getElementById('closeExpiryModal').addEventListener('click', () => closeModal(expiryModal));
     document.getElementById('closeExpiryBtn').addEventListener('click', () => closeModal(expiryModal));
-    expiryModal.addEventListener('click', e => { if (e.target === expiryModal) closeModal(expiryModal); });
     document.getElementById('addExpiryBtn').addEventListener('click', async () => {
         const name = document.getElementById('expiryName').value.trim();
         const date = document.getElementById('expiryDate').value;
@@ -5634,7 +5750,6 @@ document.addEventListener('DOMContentLoaded', function() {
     document.getElementById('helpMenuAbout').addEventListener('click', () => openModal(aboutModal));
     document.getElementById('closeAboutModal').addEventListener('click', () => closeModal(aboutModal));
     document.getElementById('closeAboutBtn').addEventListener('click', () => closeModal(aboutModal));
-    aboutModal.addEventListener('click', e => { if (e.target === aboutModal) closeModal(aboutModal); });
 
     /* ============ SEARCH ============ */
     function applySearchFilter() {
@@ -5763,7 +5878,6 @@ document.addEventListener('DOMContentLoaded', function() {
             inp.addEventListener('keydown', e => {
                 if (e.key === 'Enter' || e.key === 'ArrowDown') { e.preventDefault(); (inputs[i + 1] || inputs[0]).focus(); }
                 else if (e.key === 'ArrowUp') { e.preventDefault(); (inputs[i - 1] || inputs[inputs.length - 1]).focus(); }
-                else if (e.key === 'Escape') closeCash();
             });
             inp.addEventListener('focus', () => inp.select());
         });
@@ -5780,7 +5894,6 @@ document.addEventListener('DOMContentLoaded', function() {
             try { await navigator.clipboard.writeText(t.toFixed(2)); } catch (e) {}
             closeCash();
         });
-        modal.addEventListener('click', e => { if (e.target === modal) closeCash(); });
     })();
 });
 </script>
