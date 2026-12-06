@@ -1007,15 +1007,6 @@
         .loan-del-confirm small { display: block; color: #7f1d1d; font-size: 12px; margin-top: 2px; line-height: 1.4; }
         .loan-del-actions { display: flex; gap: 8px; margin-left: auto; }
 
-        .ledger-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 8px; max-height: 196px; overflow-y: auto; padding: 2px; margin-top: 4px; }
-        .ledger-tile { text-align: left; background: #fff; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 8px 10px; cursor: pointer; font-family: inherit; display: flex; flex-direction: column; gap: 2px; transition: border-color .12s, background .12s, box-shadow .12s; min-width: 0; }
-        .ledger-tile:hover { border-color: #93c5fd; }
-        .ledger-tile.active { border-color: #2563eb; background: #eff6ff; box-shadow: 0 0 0 3px rgba(37,99,235,.14); }
-        .ledger-tile .lt-name { font-size: 13px; font-weight: 700; color: var(--primary-dark); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .ledger-tile .lt-bal { font-size: 12px; color: #16a34a; font-weight: 600; }
-        .ledger-tile .lt-bal.neg { color: #dc2626; }
-        .ledger-tile.none .lt-name { color: var(--text-muted); font-weight: 600; }
-        .ledger-grid-empty { font-size: 13px; color: var(--text-muted); padding: 6px 2px; grid-column: 1 / -1; }
 
         .loan-days { margin-top: 8px; padding: 5px 14px; border-radius: 999px; background: #2563eb; color: #fff; font-size: 14px; font-weight: 800; letter-spacing: .2px; box-shadow: 0 3px 10px rgba(37,99,235,.28); }
         .loan-days.soon { background: #f59e0b; box-shadow: 0 3px 10px rgba(245,158,11,.32); }
@@ -1040,6 +1031,9 @@
         select:focus { border-color: #2563eb !important; box-shadow: 0 0 0 3px rgba(37,99,235,.15); }
         select:disabled { background-color: #f1f5f9 !important; cursor: not-allowed; opacity: .7; }
         select option { font-weight: 500; padding: 8px; }
+        .loan-input select { padding: 11px 34px 11px 0 !important; background-color: transparent !important; background-position: right 0 center !important; }
+        /* New Ledger Transaction: plain native combo box for Ledger */
+        #txnLedger { -webkit-appearance: menulist !important; -moz-appearance: menulist !important; appearance: auto !important; background-image: none !important; border: 1px solid #cbd5e1 !important; border-radius: 4px !important; padding: 8px 10px !important; font-weight: 400; box-shadow: none; }
 </style>
 </head>
 <body>
@@ -5148,70 +5142,6 @@ document.addEventListener('DOMContentLoaded', function() {
         renderLoan();
         showToast('Loan saved', 'success');
     });
-
-    /* ============ LEDGER GRID PICKERS ============ */
-    // Turns the ledger dropdowns into a grid of tiles. The original <select> stays in the page
-    // (hidden), so all existing code that reads/sets its value keeps working.
-    (function () {
-        const ids = ['incomeLedger',
-                     'transferFromLedger', 'transferToLedger', 'txnLedger', 'editHistoryLedger', 'loanLedgerSelect'];
-        const valDesc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
-        ids.forEach(id => {
-            const sel = document.getElementById(id);
-            if (!sel) return;
-            const wrapper = sel.parentElement.classList.contains('loan-input') ? sel.parentElement : sel;
-            const grid = document.createElement('div');
-            grid.className = 'ledger-grid';
-            grid.id = id + 'Grid';
-            wrapper.insertAdjacentElement('afterend', grid);
-            wrapper.style.display = 'none';
-
-            function render() {
-                const cur = valDesc.get.call(sel);
-                grid.innerHTML = '';
-                const opts = Array.from(sel.options).filter(o => !o.disabled);
-                if (!opts.length) {
-                    const n = document.createElement('div');
-                    n.className = 'ledger-grid-empty';
-                    n.textContent = 'No ledgers yet';
-                    grid.appendChild(n);
-                    return;
-                }
-                opts.forEach(o => {
-                    const m = /^(.*?)\s*\(([-\d.,]+)\)$/.exec(o.textContent.trim());
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.className = 'ledger-tile' + (o.value === cur ? ' active' : '') + (o.value === '' ? ' none' : '');
-                    const nm = document.createElement('span');
-                    nm.className = 'lt-name';
-                    nm.textContent = o.value === '' ? 'None' : (m ? m[1] : o.textContent.trim());
-                    btn.appendChild(nm);
-                    if (m && o.value !== '') {
-                        const b = document.createElement('span');
-                        b.className = 'lt-bal' + (m[2].startsWith('-') ? ' neg' : '');
-                        b.textContent = m[2];
-                        btn.appendChild(b);
-                    }
-                    btn.title = o.textContent.trim();
-                    btn.addEventListener('click', () => {
-                        valDesc.set.call(sel, o.value);
-                        sel.dispatchEvent(new Event('change', { bubbles: true }));
-                        render();
-                    });
-                    grid.appendChild(btn);
-                });
-            }
-            // keep the grid in sync when other code sets .value or rebuilds the options
-            Object.defineProperty(sel, 'value', {
-                configurable: true,
-                get() { return valDesc.get.call(sel); },
-                set(v) { valDesc.set.call(sel, v); render(); }
-            });
-            new MutationObserver(render).observe(sel, { childList: true, subtree: true, attributes: true, attributeFilter: ['selected', 'disabled'] });
-            sel.addEventListener('change', render);
-            render();
-        });
-    })();
 
     /* ============ DELETE HANDLERS ============ */
     // If the deleted expense also deposited into another ledger, take that amount back out.
