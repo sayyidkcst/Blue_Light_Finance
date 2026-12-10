@@ -1041,6 +1041,14 @@
         .clr-btn { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; border: none; border-radius: 50%; background: #cbd5e1; color: #fff; font-size: 14px; line-height: 20px; padding: 0; cursor: pointer; display: none; align-items: center; justify-content: center; }
         .clr-btn:hover { background: #94a3b8; }
         .clr-wrap.has-text .clr-btn { display: flex; }
+
+        .dep-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+        .dep-chip { border: 1.5px solid #e2e8f0; background: #fff; border-radius: 14px; padding: 7px 14px; font-size: 13px; font-weight: 700; color: var(--primary-dark); cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; line-height: 1.25; font-family: inherit; }
+        .dep-chip small { font-weight: 600; color: var(--text-muted); font-size: 11px; }
+        .dep-chip:hover { border-color: #93c5fd; }
+        .dep-chip.active { border-color: #2563eb; background: #eff6ff; }
+        .dep-chip.add { justify-content: center; color: #2563eb; border-style: dashed; }
+        .loan-days.done { background: #16a34a; box-shadow: 0 3px 10px rgba(22,163,74,.3); }
 </style>
 </head>
 <body>
@@ -1158,11 +1166,15 @@
             </div>
         </div>
         <div class="menu-item">
-            Loan
+            Savings
             <div class="sub-menu">
                 <div class="sub-menu-item" id="openLoanModal">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
-                    Loan Payment
+                    Loan
+                </div>
+                <div class="sub-menu-item" id="openDepositModal">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"></path><path d="M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                    Deposit
                 </div>
             </div>
         </div>
@@ -1596,6 +1608,126 @@
             <button type="button" class="loan-btn danger" id="deleteLoanBtn" style="margin-right:auto;display:none;">Delete Loan</button>
             <button type="button" class="loan-btn ghost" id="cancelLoanEdit">Cancel</button>
             <button type="button" class="loan-btn primary" id="saveLoanBtn">Save Loan</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="depositModal">
+    <div class="modal-content">
+        <div class="modal-header"><h3>Deposit</h3>
+            <div style="display:flex;align-items:center;gap:6px;">
+                <button type="button" class="loan-gear" id="toggleDepEdit" title="Deposit settings" style="display:none;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
+                <button class="modal-close" id="closeDepositModal">&times;</button>
+            </div></div>
+        <div class="modal-body">
+            <div class="loan-notice" id="depNotice" style="display:none;"></div>
+
+            <div class="dep-chips" id="depChips" style="display:none;"></div>
+
+            <div id="depEmptyBox" style="display:none;text-align:center;padding:24px 8px;">
+                <div style="font-size:40px;line-height:1;">💰</div>
+                <div style="font-weight:700;font-size:16px;margin:10px 0 4px;color:var(--primary-dark);">No deposit added yet</div>
+                <div class="loan-progress-text" style="margin-bottom:14px;">Enter the deposit amount, duration and interest. End date and total amount are calculated for you.</div>
+                <button type="button" class="modal-btn modal-btn-submit" id="addDepositBtn">Add Deposit</button>
+            </div>
+
+            <div id="depSummaryBox" style="display:none;">
+                <div class="loan-hero">
+                    <div class="loan-ring">
+                        <svg viewBox="0 0 120 120" width="150" height="150">
+                            <circle cx="60" cy="60" r="52" fill="none" stroke="#e2e8f0" stroke-width="10"></circle>
+                            <circle id="depRingArc" cx="60" cy="60" r="52" fill="none" stroke="#2563eb" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="326.73" transform="rotate(-90 60 60)" style="transition: stroke-dashoffset .5s;"></circle>
+                        </svg>
+                        <div class="loan-ring-center"><strong id="depRingMain">0</strong><span id="depRingSub">months left</span></div>
+                    </div>
+                    <div class="loan-pending">
+                        <span>Maturity Amount</span>
+                        <strong id="depHeroTotal" style="color:#16a34a;">0.00</strong>
+                        <div class="loan-pending-sub">Interest: <b id="depHeroInterest">0.00</b></div>
+                        <div class="loan-pending-sub" id="depEndLine"></div>
+                        <b class="loan-days" id="depLeftPill">—</b>
+                    </div>
+                </div>
+                <div class="loan-grid">
+                    <div class="loan-card"><span>Deposit Amount</span><strong id="depSumAmount">0.00</strong></div>
+                    <div class="loan-card"><span>Duration</span><strong id="depSumDuration">0</strong></div>
+                    <div class="loan-card"><span>Start Date</span><strong id="depSumStart">—</strong></div>
+                    <div class="loan-card"><span>End Date</span><strong id="depSumEnd">—</strong></div>
+                    <div class="loan-card"><span id="depSumInterestLbl">Interest</span><strong id="depSumInterest">0.00</strong></div>
+                    <div class="loan-card"><span>Total Amount</span><strong id="depSumTotal">0.00</strong></div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="modal-btn modal-btn-cancel" id="cancelDepositModal">Close</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="depositSettingsModal">
+    <div class="modal-content loan-set">
+        <div class="loan-set-head">
+            <div class="loan-set-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"></path><path d="M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+            </div>
+            <div><h3 id="depSetTitle">Deposit Settings</h3><p>Enter the basics, the rest is calculated</p></div>
+            <button class="loan-set-x" id="closeDepSettings" aria-label="Close">&times;</button>
+        </div>
+        <div class="loan-set-body">
+            <div class="loan-field">
+                <label for="depNameInput">Deposit Name</label>
+                <div class="loan-input"><input type="text" id="depNameInput" placeholder="e.g., Bank FD"></div>
+            </div>
+            <div class="loan-row">
+                <div class="loan-field">
+                    <label for="depAmountInput">Deposit Amount</label>
+                    <div class="loan-input"><i>₹</i><input type="number" id="depAmountInput" inputmode="decimal" placeholder="0"></div>
+                </div>
+                <div class="loan-field">
+                    <label for="depRateInput">Interest Rate</label>
+                    <div class="loan-input"><input type="number" id="depRateInput" step="0.01" inputmode="decimal" placeholder="0"><i>% / yr</i></div>
+                </div>
+            </div>
+            <div class="loan-row">
+                <div class="loan-field">
+                    <label for="depMonthsInput">Duration</label>
+                    <div class="loan-input"><input type="number" id="depMonthsInput" min="1" step="1" inputmode="numeric" placeholder="e.g., 12"><i>months</i></div>
+                </div>
+                <div class="loan-field">
+                    <label for="depStartInput">Start Date</label>
+                    <div class="loan-input"><input type="date" id="depStartInput"></div>
+                </div>
+            </div>
+            <div class="loan-field">
+                <label for="depTypeSelect">Interest Type</label>
+                <div class="loan-input"><select id="depTypeSelect">
+                    <option value="simple">Simple interest</option>
+                    <option value="quarterly">Compounded quarterly</option>
+                    <option value="monthly">Compounded monthly</option>
+                    <option value="yearly">Compounded yearly</option>
+                </select></div>
+            </div>
+
+            <div class="loan-calc">
+                <div class="loan-calc-title">Auto Calculated</div>
+                <div class="loan-calc-grid">
+                    <div><span>End Date</span><strong id="depCalcEnd">—</strong></div>
+                    <div><span>Interest</span><strong id="depCalcInterest">—</strong></div>
+                    <div class="wide"><span>Total Amount</span><strong id="depCalcTotal">—</strong></div>
+                </div>
+            </div>
+        </div>
+        <div class="loan-del-confirm" id="depDelConfirm" style="display:none;">
+            <div><strong>Delete this deposit?</strong><small>Only the deposit details are removed. Your ledgers are not changed.</small></div>
+            <div class="loan-del-actions">
+                <button type="button" class="loan-btn ghost" id="depDelKeep">Keep</button>
+                <button type="button" class="loan-btn danger-solid" id="depDelYes">Yes, Delete</button>
+            </div>
+        </div>
+        <div class="loan-set-foot">
+            <button type="button" class="loan-btn danger" id="deleteDepBtn" style="margin-right:auto;display:none;">Delete Deposit</button>
+            <button type="button" class="loan-btn ghost" id="cancelDepEdit">Cancel</button>
+            <button type="button" class="loan-btn primary" id="saveDepBtn">Save Deposit</button>
         </div>
     </div>
 </div>
@@ -5187,6 +5319,185 @@ document.addEventListener('DOMContentLoaded', function() {
             sync();
         });
     })();
+
+    /* ============ DEPOSIT ============ */
+    let deposits = [], depSel = null, depEditing = null;
+    const dq = id => document.getElementById(id);
+    function depISO(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+    function depParse(str) { const [y, m, d] = String(str).slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d); }
+    function depAddMonths(date, k) {
+        const first = new Date(date.getFullYear(), date.getMonth() + k, 1);
+        const dim = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+        return new Date(first.getFullYear(), first.getMonth(), Math.min(date.getDate(), dim));
+    }
+    function depToday() { const t = new Date(); t.setHours(0, 0, 0, 0); return t; }
+    const DEP_TYPE_LABEL = { simple: 'simple', quarterly: 'quarterly compound', monthly: 'monthly compound', yearly: 'yearly compound' };
+
+    function calcDeposit(amount, ratePct, months, type) {
+        if (!(amount > 0) || !(months > 0)) return null;
+        const t = months / 12, r = ratePct / 100;
+        let total;
+        if (type === 'simple' || r === 0) total = amount * (1 + r * t);
+        else { const n = { monthly: 12, quarterly: 4, yearly: 1 }[type] || 4; total = amount * Math.pow(1 + r / n, n * t); }
+        total = Math.round(total * 100) / 100;
+        return { total, interest: Math.round((total - amount) * 100) / 100 };
+    }
+    // calendar months + days between today and the end date
+    function depTimeLeft(endStr) {
+        const today = depToday(), end = depParse(endStr);
+        if (end < today) return { matured: true, daysAgo: Math.round((today - end) / 86400000) };
+        let m = (end.getFullYear() - today.getFullYear()) * 12 + end.getMonth() - today.getMonth();
+        if (depAddMonths(today, m) > end) m--;
+        const days = Math.round((end - depAddMonths(today, m)) / 86400000);
+        return { matured: false, months: m, days, totalDays: Math.round((end - today) / 86400000) };
+    }
+    const depPlural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+
+    function showDepSections(which) { // 'notice' | 'empty' | 'main'
+        dq('depNotice').style.display = which === 'notice' ? 'block' : 'none';
+        dq('depEmptyBox').style.display = which === 'empty' ? 'block' : 'none';
+        dq('depSummaryBox').style.display = which === 'main' ? 'block' : 'none';
+        dq('depChips').style.display = which === 'main' ? 'flex' : 'none';
+    }
+    function renderDeposit() {
+        if (!deposits.length) { dq('toggleDepEdit').style.display = 'none'; showDepSections('empty'); return; }
+        const dep = deposits.find(d => d.id === depSel) || deposits[0];
+        depSel = dep.id;
+        dq('depChips').innerHTML = deposits.map(d =>
+            `<button type="button" class="dep-chip${d.id === dep.id ? ' active' : ''}" data-id="${loanEsc(d.id)}">${loanEsc(d.name || 'Deposit')}<small>${fmtCurrency(d.deposit_amount)}</small></button>`
+        ).join('') + '<button type="button" class="dep-chip add" id="depAddChip">+ Add</button>';
+
+        const start = depParse(dep.start_date), end = depParse(dep.end_date), today = depToday();
+        const span = end - start;
+        const pct = span > 0 ? Math.min(Math.max((today - start) / span, 0), 1) * 100 : 100;
+        dq('depRingArc').style.strokeDashoffset = (326.73 * (1 - pct / 100)).toFixed(2);
+        const tl = depTimeLeft(dep.end_date);
+        const pill = dq('depLeftPill');
+        pill.className = 'loan-days';
+        if (tl.matured || tl.totalDays === 0) {
+            dq('depRingMain').textContent = '✓'; dq('depRingSub').textContent = 'matured';
+            pill.classList.add('done');
+            pill.textContent = tl.matured ? (tl.daysAgo === 0 ? 'Matured' : 'Matured ' + depPlural(tl.daysAgo, 'day') + ' ago') : 'Matures today';
+        } else {
+            if (tl.months > 0) { dq('depRingMain').textContent = tl.months; dq('depRingSub').textContent = tl.months === 1 ? 'month left' : 'months left'; }
+            else { dq('depRingMain').textContent = tl.days; dq('depRingSub').textContent = tl.days === 1 ? 'day left' : 'days left'; }
+            const parts = [];
+            if (tl.months > 0) parts.push(depPlural(tl.months, 'month'));
+            if (tl.days > 0) parts.push(depPlural(tl.days, 'day'));
+            pill.textContent = parts.join(' ') + ' left';
+            if (tl.totalDays <= 30) pill.classList.add('soon');
+        }
+        dq('depEndLine').textContent = 'Matures on ' + loanFmtLong(end);
+        dq('depHeroTotal').textContent = fmtCurrency(dep.total_amount);
+        dq('depHeroInterest').textContent = fmtCurrency(dep.interest_amount);
+        dq('depSumAmount').textContent = fmtCurrency(dep.deposit_amount);
+        dq('depSumDuration').textContent = depPlural(dep.duration_months, 'month');
+        dq('depSumStart').textContent = loanFmtLong(start);
+        dq('depSumEnd').textContent = loanFmtLong(end);
+        dq('depSumInterestLbl').textContent = 'Interest (' + (parseFloat(dep.interest_rate) || 0) + '%, ' + (DEP_TYPE_LABEL[dep.interest_type] || 'simple') + ')';
+        dq('depSumInterest').textContent = fmtCurrency(dep.interest_amount);
+        dq('depSumTotal').textContent = fmtCurrency(dep.total_amount);
+        dq('toggleDepEdit').style.display = 'flex';
+        showDepSections('main');
+    }
+    async function loadDeposits() {
+        const { data, error } = await sb.from('deposits').select('*').order('end_date');
+        if (error) {
+            if (loanTablesMissing(error)) {
+                dq('depNotice').innerHTML = 'The deposits table is not created yet. Run the deposit SQL setup in the Supabase SQL Editor, then open this window again.';
+                showDepSections('notice');
+            } else showToast('DB error: ' + error.message, 'error');
+            return false;
+        }
+        deposits = data || [];
+        return true;
+    }
+
+    function updateDepCalc() {
+        const start = dq('depStartInput').value;
+        const months = Math.round(loanNum(dq('depMonthsInput').value));
+        const c = calcDeposit(loanNum(dq('depAmountInput').value), loanNum(dq('depRateInput').value), months, dq('depTypeSelect').value);
+        dq('depCalcEnd').textContent = (start && months > 0) ? loanFmtLong(depAddMonths(depParse(start), months)) : '—';
+        dq('depCalcInterest').textContent = c ? fmtCurrency(c.interest) : '—';
+        dq('depCalcTotal').textContent = c ? fmtCurrency(c.total) : '—';
+        return c;
+    }
+    function openDepSettings(dep) {
+        depEditing = dep || null;
+        dq('depSetTitle').textContent = dep ? 'Deposit Settings' : 'New Deposit';
+        dq('depNameInput').value = dep ? (dep.name || '') : '';
+        dq('depAmountInput').value = dep ? dep.deposit_amount : '';
+        dq('depRateInput').value = dep ? dep.interest_rate : '';
+        dq('depMonthsInput').value = dep ? dep.duration_months : '';
+        dq('depStartInput').value = dep ? String(dep.start_date).slice(0, 10) : getSelectedDateStr();
+        dq('depTypeSelect').value = dep ? (dep.interest_type || 'simple') : 'simple';
+        dq('deleteDepBtn').style.display = dep ? '' : 'none';
+        dq('depDelConfirm').style.display = 'none';
+        updateDepCalc();
+        openModal(dq('depositSettingsModal'));
+    }
+
+    dq('openDepositModal').addEventListener('click', async () => {
+        openModal(dq('depositModal'));
+        if (await loadDeposits()) renderDeposit();
+    });
+    ['closeDepositModal', 'cancelDepositModal'].forEach(id => dq(id).addEventListener('click', () => closeModal(dq('depositModal'))));
+    dq('toggleDepEdit').addEventListener('click', () => openDepSettings(deposits.find(d => d.id === depSel) || null));
+    dq('addDepositBtn').addEventListener('click', () => openDepSettings(null));
+    dq('depChips').addEventListener('click', (e) => {
+        const b = e.target.closest('.dep-chip'); if (!b) return;
+        if (b.classList.contains('add')) { openDepSettings(null); return; }
+        depSel = b.dataset.id; renderDeposit();
+    });
+    ['closeDepSettings', 'cancelDepEdit'].forEach(id => dq(id).addEventListener('click', () => closeModal(dq('depositSettingsModal'))));
+    ['depAmountInput', 'depRateInput', 'depMonthsInput', 'depStartInput'].forEach(id => dq(id).addEventListener('input', updateDepCalc));
+    dq('depTypeSelect').addEventListener('change', updateDepCalc);
+
+    dq('saveDepBtn').addEventListener('click', async () => {
+        const amount = loanNum(dq('depAmountInput').value);
+        const months = Math.round(loanNum(dq('depMonthsInput').value));
+        const start = dq('depStartInput').value;
+        if (amount <= 0) { showToast('Enter the deposit amount.', 'error'); return; }
+        if (months <= 0) { showToast('Enter the duration in months.', 'error'); return; }
+        if (!start) { showToast('Choose the start date.', 'error'); return; }
+        const type = dq('depTypeSelect').value;
+        const c = calcDeposit(amount, loanNum(dq('depRateInput').value), months, type);
+        const rec = {
+            name: dq('depNameInput').value.trim() || 'Deposit',
+            deposit_amount: amount,
+            interest_rate: loanNum(dq('depRateInput').value),
+            interest_type: type,
+            duration_months: months,
+            start_date: start,
+            end_date: depISO(depAddMonths(depParse(start), months)),
+            interest_amount: c.interest,
+            total_amount: c.total
+        };
+        let res;
+        if (depEditing) res = await sb.from('deposits').update(rec).eq('id', depEditing.id).select().single();
+        else res = await sb.from('deposits').insert({ ...rec, user_id: currentUser.id }).select().single();
+        if (res.error) { showToast('DB error: ' + res.error.message, 'error'); return; }
+        depSel = res.data.id;
+        closeModal(dq('depositSettingsModal'));
+        await loadDeposits();
+        renderDeposit();
+        showToast('Deposit saved', 'success');
+    });
+
+    dq('deleteDepBtn').addEventListener('click', () => { dq('depDelConfirm').style.display = 'flex'; });
+    dq('depDelKeep').addEventListener('click', () => { dq('depDelConfirm').style.display = 'none'; });
+    dq('depDelYes').addEventListener('click', async () => {
+        if (!depEditing) return;
+        const { error } = await sb.from('deposits').delete().eq('id', depEditing.id);
+        if (error) { showToast('DB error: ' + error.message, 'error'); return; }
+        deposits = deposits.filter(d => d.id !== depEditing.id);
+        if (depSel === depEditing.id) depSel = null;
+        depEditing = null;
+        dq('depDelConfirm').style.display = 'none';
+        closeModal(dq('depositSettingsModal'));
+        renderDeposit();
+        showToast('Deposit deleted', 'success');
+    });
 
     /* ============ DELETE HANDLERS ============ */
     // If the deleted expense also deposited into another ledger, take that amount back out.
